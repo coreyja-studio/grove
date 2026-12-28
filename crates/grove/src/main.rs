@@ -941,11 +941,7 @@ fn cmd_worktree_list(
         let worktrees = backend.list_worktrees(&project.path, &project.worktree_base())?;
         for wt in worktrees {
             found_any = true;
-            let dir_name = wt
-                .path
-                .file_name()
-                .map(|s| s.to_string_lossy())
-                .unwrap_or_default();
+            let dir_name = wt.path.file_name().map_or_default(|s| s.to_string_lossy());
             let branch = wt.branch.as_deref().unwrap_or(match wt.vcs_kind {
                 vcs::VcsKind::Git => "(detached)",
                 vcs::VcsKind::Jj => "(jj workspace)",
@@ -975,11 +971,7 @@ fn cmd_worktree_list(
             let worktrees = backend.list_worktrees(&project.path, &project.worktree_base())?;
             for wt in worktrees {
                 found_any = true;
-                let dir_name = wt
-                    .path
-                    .file_name()
-                    .map(|s| s.to_string_lossy())
-                    .unwrap_or_default();
+                let dir_name = wt.path.file_name().map_or_default(|s| s.to_string_lossy());
                 let branch = wt.branch.as_deref().unwrap_or(match wt.vcs_kind {
                     vcs::VcsKind::Git => "(detached)",
                     vcs::VcsKind::Jj => "(jj workspace)",
@@ -1018,8 +1010,7 @@ fn cleanup_and_remove_worktree(
     let worktree_dir_name = wt
         .path
         .file_name()
-        .map(|s| s.to_string_lossy().to_string())
-        .unwrap_or_default();
+        .map_or_default(|s| s.to_string_lossy().to_string());
 
     if let Some(db_config) = &project.database {
         let db_name = db_config.db_name(project_name, &worktree_dir_name);
@@ -1060,8 +1051,7 @@ fn cmd_worktree_rm(name: &str, vcs_override: Option<vcs::VcsOverride>) -> Result
             let dir_name = wt
                 .path
                 .file_name()
-                .map(|s| s.to_string_lossy().to_string())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().to_string());
 
             let full_name = format!("{project_name}-{dir_name}");
             if full_name == name {
@@ -1089,8 +1079,7 @@ fn cmd_worktree_rm(name: &str, vcs_override: Option<vcs::VcsOverride>) -> Result
                 let dir_name = wt
                     .path
                     .file_name()
-                    .map(|s| s.to_string_lossy().to_string())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.to_string_lossy().to_string());
 
                 let full_name = format!("{proj_name}-{dir_name}");
                 if full_name == name {
@@ -1118,8 +1107,7 @@ fn cmd_worktree_rm(name: &str, vcs_override: Option<vcs::VcsOverride>) -> Result
                     let dir_name = wt
                         .path
                         .file_name()
-                        .map(|s| s.to_string_lossy().to_string())
-                        .unwrap_or_default();
+                        .map_or_default(|s| s.to_string_lossy().to_string());
                     format!("{proj}-{dir_name}")
                 })
                 .collect();

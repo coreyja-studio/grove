@@ -216,7 +216,9 @@ impl VcsBackend for JjBackend {
 
     fn list_worktrees(&self, repo_path: &Path, worktree_base: &Path) -> Result<Vec<WorktreeInfo>> {
         let output = std::process::Command::new("jj")
-            .args(["workspace", "list"])
+            // The default output is for people and changes between jj versions
+            // (0.48 prints "default (current): ."), so ask for just the names.
+            .args(["workspace", "list", "-T", r#"name ++ "\n""#])
             .current_dir(repo_path)
             .output()?;
 
@@ -229,12 +231,7 @@ impl VcsBackend for JjBackend {
         let stdout = String::from_utf8_lossy(&output.stdout);
         let mut worktrees = Vec::new();
 
-        for line in stdout.lines() {
-            // Format: <name>: <change_id> <description>
-            let Some((name, _rest)) = line.split_once(": ") else {
-                continue;
-            };
-
+        for name in stdout.lines() {
             // Skip the default workspace (main working directory)
             if name == "default" {
                 continue;
