@@ -66,7 +66,29 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
 
+  # Builds the docs image, keeps a copy in GHCR and copies it to attic's
+  # registry. This doesn't start it: attic runs whatever digest is pinned in
+  # coreyja-studio/infra (hosts/attic/apps/grove-docs/compose.yml). Needs the
+  # repo variables TS_DEPLOY_OIDC_CLIENT_ID and TS_DEPLOY_OIDC_AUDIENCE.
+  attic-image:
+    needs: [ready]
+    if: always() && needs.ready.result == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    uses: coreyja-studio/.github/.github/workflows/attic-deploy.yml@main
+    with:
+      app: grove-docs
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
   deploy-docs:
+    # Serialize production deploys. Two merges close together would otherwise
+    # run `flyctl deploy` concurrently, and whichever finishes last wins even
+    # if it's the older commit. Queue rather than cancel, so a deploy is never
+    # abandoned partway through.
+    concurrency:
+      group: deploy-grove-docs
+      cancel-in-progress: false
     needs: [ready]
     if: always() && needs.ready.result == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
