@@ -1648,9 +1648,7 @@ mod database {
         url_template: &str,
         setup_command: Option<&str>,
     ) {
-        let setup_line = setup_command
-            .map(|cmd| format!("setup_command = \"{cmd}\""))
-            .unwrap_or_default();
+        let setup_line = setup_command.map_or_default(|cmd| format!("setup_command = \"{cmd}\""));
         let config_content = format!(
             r#"[projects.{project_name}]
 path = "{}"
